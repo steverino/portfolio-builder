@@ -15,7 +15,10 @@
         <a href="{{ route('admin.index', $key) }}">{{ $r['label'] }}</a>
     @endforeach
     <span class="grow"></span>
-    <a href="{{ route('home') }}" target="_blank" rel="noopener">View site</a>
+    @php($ownedPortfolio = request()->attributes->get('portfolio'))
+    @if ($ownedPortfolio && $ownedPortfolio->status === 'published')
+        <a href="{{ app(\App\Support\DeploymentMode::class)->publicUrl($ownedPortfolio) }}" target="_blank" rel="noopener">View site</a>
+    @endif
     <form method="post" action="{{ route('admin.logout') }}">@csrf<button type="submit">Log out</button></form>
 </div>
 <div class="wrap">

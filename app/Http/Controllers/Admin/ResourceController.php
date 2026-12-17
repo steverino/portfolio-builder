@@ -4,12 +4,13 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Portfolio;
+use App\Support\DeploymentMode;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\Request;
 
 class ResourceController extends Controller
 {
-    public function dashboard(Request $request)
+    public function dashboard(Request $request, DeploymentMode $deployment)
     {
         $portfolio = $this->portfolio($request);
 
@@ -18,7 +19,11 @@ class ResourceController extends Controller
                 'count' => $portfolio->$resource()->count(),
             ]);
 
-        return view('admin.dashboard', compact('resources'));
+        return view('admin.dashboard', [
+            'resources' => $resources,
+            'portfolio' => $portfolio,
+            'publicUrl' => $deployment->publicUrl($portfolio),
+        ]);
     }
 
     public function index(Request $request, string $res)

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\LoginController;
+use App\Http\Controllers\Admin\PublicationController;
 use App\Http\Controllers\Admin\ResourceController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\PortfolioSiteController;
@@ -38,6 +39,10 @@ Route::prefix('admin')
             ->withoutMiddleware(EnsurePortfolioOwner::class)
             ->name('admin.logout');
         Route::get('/', [ResourceController::class, 'dashboard'])->name('admin.dashboard');
+        Route::post('portfolio/publish', [PublicationController::class, 'publish'])
+            ->name('admin.portfolio.publish');
+        Route::post('portfolio/unpublish', [PublicationController::class, 'unpublish'])
+            ->name('admin.portfolio.unpublish');
         Route::get('settings', [SettingsController::class, 'edit'])->name('admin.settings');
         Route::post('settings', [SettingsController::class, 'update'])->name('admin.settings.update');
         Route::get('settings/resume', [SettingsController::class, 'resume'])

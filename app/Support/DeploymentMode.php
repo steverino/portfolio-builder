@@ -11,6 +11,16 @@ class DeploymentMode
         return config('portfolio.mode') === 'standalone';
     }
 
+    public function publicUrl(Portfolio $portfolio): string
+    {
+        if ($this->isStandalone() &&
+            config('portfolio.standalone_slug') === $portfolio->slug) {
+            return route('home');
+        }
+
+        return route('portfolio.home', $portfolio->slug);
+    }
+
     public function standalonePortfolio(): ?Portfolio
     {
         if (! $this->isStandalone()) {
