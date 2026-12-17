@@ -6,7 +6,7 @@ The standalone beta is intended for one portfolio owner running their own indepe
 
 ## Requirements
 
-- PHP 8.3 or newer in the PHP 8 series, with the extensions required by Composer and Laravel. Enable PDO SQLite (`pdo_sqlite`) for the default database.
+- PHP 8.3, 8.4, or 8.5 (supported by the current lockfile), with the extensions required by Composer and Laravel. Enable PDO SQLite (`pdo_sqlite`) for the default database.
 - Composer 2.
 - Git if cloning the source repository; an extracted release archive also works.
 - A web browser and a terminal (Git Bash, PowerShell, or a Linux/macOS shell).

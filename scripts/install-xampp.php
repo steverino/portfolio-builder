@@ -15,8 +15,8 @@ function fail(string $message): never
     exit(1);
 }
 
-if (PHP_VERSION_ID < 80300 || PHP_VERSION_ID >= 90000) {
-    fail('Use XAMPP with PHP 8.3 or a newer PHP 8 release.');
+if (PHP_VERSION_ID < 80300 || PHP_VERSION_ID >= 80600) {
+    fail('Use XAMPP with PHP 8.3, 8.4, or 8.5. The current dependency lockfile does not support PHP 8.6 or later.');
 }
 
 $extensions = [

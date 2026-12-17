@@ -1,12 +1,12 @@
 # Portfolio Builder for Windows (XAMPP edition)
 
-This edition requires XAMPP with PHP 8.3 or newer in the PHP 8 series. It contains the application and Composer dependencies, so there is no need to install Composer, Git, Node.js or a separate PHP installation on the target computer.
+This edition requires XAMPP with PHP 8.3, 8.4, or 8.5 (supported by the current lockfile). It contains the application and Composer dependencies, so there is no need to install Composer, Git, Node.js or a separate PHP installation on the target computer.
 
 The supplied installer uses XAMPP's PHP executable, initializes a new SQLite database and asks you to create your first administrator account. Apache is configured separately to expose only the public directory. This guide is for local testing, not internet hosting.
 
 ## Install
 
-1. Install XAMPP from https://www.apachefriends.org/download.html. Select a version with PHP 8.3 or newer. Apache and PHP are required; MariaDB is not needed for this SQLite installation.
+1. Install XAMPP from https://www.apachefriends.org/download.html. Select a version with PHP 8.3, 8.4, or 8.5. Apache and PHP are required; MariaDB is not needed for this SQLite installation.
 2. Extract the complete ready-to-run XAMPP archive to a fresh directory, for example `C:\PortfolioBuilder`. **Do not extract it into XAMPP's htdocs or any other web document root.**
 3. Double-click `install-xampp.bat`. If XAMPP is installed in a custom location, enter that directory without quotation marks.
 4. If PHP reports missing extensions, edit the PHP configuration named in the error (normally `C:\xampp\php\php.ini`). Enable the missing extensions, especially `pdo_sqlite`, and restart Apache if it was running.
