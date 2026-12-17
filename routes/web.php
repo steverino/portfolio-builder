@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\LoginController;
 use App\Http\Controllers\Admin\ResourceController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\PortfolioSiteController;
 use App\Http\Controllers\SiteController;
 use App\Http\Middleware\EnsurePortfolioOwner;
 use Illuminate\Support\Facades\Route;
@@ -11,6 +12,17 @@ Route::get('/', [SiteController::class, 'home'])->name('home');
 Route::get('/resume', [SiteController::class, 'resume'])->name('resume');
 Route::get('/blog', [SiteController::class, 'blog'])->name('blog');
 Route::get('/blog/{slug}', [SiteController::class, 'post'])->name('blog.show');
+
+Route::prefix('p/{portfolioSlug}')->group(function () {
+    Route::get('/', [PortfolioSiteController::class, 'home'])
+        ->name('portfolio.home');
+
+    Route::get('/blog', [PortfolioSiteController::class, 'blog'])
+        ->name('portfolio.blog');
+
+    Route::get('/blog/{slug}', [PortfolioSiteController::class, 'post'])
+        ->name('portfolio.blog.show');
+});
 
 Route::get('/admin/login', [LoginController::class, 'show'])->name('login');
 Route::post('/admin/login', [LoginController::class, 'login'])->middleware('throttle:6,1');

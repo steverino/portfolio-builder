@@ -22,7 +22,7 @@
     <div class="shell">
         <header class="rail">
             <div class="rail-inner">
-                <a class="name" href="{{ route('home') }}">
+                <a class="name" href="{{ $portfolioHomeUrl ?? ($portfolioHomeUrl ?? route('home')) }}">
                     @foreach (explode(' ', $s['site_name'] ?? 'Your Name') as $word)
                         <span>{{ $word }}</span>
                     @endforeach
@@ -35,16 +35,16 @@
                 @endif
 
                 <nav aria-label="Sections">
-                    <a href="{{ route('home') }}#about">About</a>
-                    <a href="{{ route('home') }}#experience">Experience</a>
-                    <a href="{{ route('home') }}#projects">Projects</a>
-                    <a href="{{ route('home') }}#skills">Skills</a>
-                    <a href="{{ route('home') }}#credentials">Certifications</a>
-                    <a href="{{ route('blog') }}">Blog</a>
+                    <a href="{{ $portfolioHomeUrl ?? route('home') }}#about">About</a>
+                    <a href="{{ $portfolioHomeUrl ?? route('home') }}#experience">Experience</a>
+                    <a href="{{ $portfolioHomeUrl ?? route('home') }}#projects">Projects</a>
+                    <a href="{{ $portfolioHomeUrl ?? route('home') }}#skills">Skills</a>
+                    <a href="{{ $portfolioHomeUrl ?? route('home') }}#credentials">Certifications</a>
+                    <a href="{{ $portfolioBlogUrl ?? route('blog') }}">Blog</a>
                 </nav>
 
                 <div class="actions">
-                    @if (is_file(public_path('uploads/resume.pdf')))
+                    @if (!isset($publicPortfolio) && is_file(public_path('uploads/resume.pdf')))
                         <a class="btn" href="{{ route('resume') }}">Download resume (PDF)</a>
                     @endif
                     @if (!empty($s['email']))
