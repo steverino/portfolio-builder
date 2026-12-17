@@ -9,9 +9,7 @@
                 <p class="when">{{ $post->published_at->format('F j, Y') }}</p>
                 <div>
                     <h3><a
-                            href="{{ isset($publicPortfolio)
-                                ? route('portfolio.blog.show', [$publicPortfolio->slug, $post->slug])
-                                : route('blog.show', $post->slug) }}">{{ $post->title }}</a>
+                            href="{{ $portfolioPostUrl($post->slug) }}">{{ $post->title }}</a>
                     </h3>
                     @if ($post->excerpt)
                         <p>{{ $post->excerpt }}</p>

@@ -11,9 +11,11 @@ class ExampleTest extends TestCase
 
     public function test_portfolio_loads(): void
     {
+        config(['portfolio.mode' => 'hosted']);
+
         $this->get('/')
             ->assertOk()
-            ->assertSee('My Portfolio');
+            ->assertSee('Portfolio Builder');
     }
 
     public function test_admin_login_page_loads(): void

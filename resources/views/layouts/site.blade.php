@@ -49,7 +49,7 @@
 
                 <div class="actions">
 
-                    @if ($hasResume ?? !isset($publicPortfolio) && is_file(public_path('uploads/resume.pdf')))
+                    @if ($hasResume ?? false)
                         <a class="btn" href="{{ $portfolioResumeUrl ?? route('resume') }}">
                             Download resume (PDF)
                         </a>

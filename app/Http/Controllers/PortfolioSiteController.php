@@ -83,23 +83,26 @@ class PortfolioSiteController extends Controller
 
     private function viewData(Portfolio $portfolio): array
     {
+        $standalone = request()->routeIs('home', 'blog', 'blog.show');
+
         return [
             'publicPortfolio' => $portfolio,
 
-            'portfolioHomeUrl' => route(
-                'portfolio.home',
-                $portfolio->slug
-            ),
+            'portfolioHomeUrl' => $standalone
+                ? route('home')
+                : route('portfolio.home', $portfolio->slug),
 
-            'portfolioBlogUrl' => route(
-                'portfolio.blog',
-                $portfolio->slug
-            ),
+            'portfolioBlogUrl' => $standalone
+                ? route('blog')
+                : route('portfolio.blog', $portfolio->slug),
 
-            'portfolioResumeUrl' => route(
-                'portfolio.resume',
-                $portfolio->slug
-            ),
+            'portfolioResumeUrl' => $standalone
+                ? route('resume')
+                : route('portfolio.resume', $portfolio->slug),
+
+            'portfolioPostUrl' => fn (string $slug) => $standalone
+                ? route('blog.show', $slug)
+                : route('portfolio.blog.show', [$portfolio->slug, $slug]),
 
             'hasResume' => $this->resumes
                 ->existingPath($portfolio) !== null,
