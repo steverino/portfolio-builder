@@ -18,4 +18,21 @@ abstract class TestCase extends BaseTestCase
 
         return $user;
     }
+
+
+    protected function createStandaloneOwner(): User
+    {
+        $user = $this->createPortfolioOwner();
+        $portfolio = $user->portfolio;
+
+        $portfolio->status = 'published';
+        $portfolio->save();
+
+        config([
+            'portfolio.mode' => 'standalone',
+            'portfolio.standalone_slug' => $portfolio->slug,
+        ]);
+
+        return $user;
+    }
 }

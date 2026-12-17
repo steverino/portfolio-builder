@@ -13,7 +13,7 @@ class BlogManagementTest extends TestCase
 
     public function test_user_can_create_published_post(): void
     {
-        $user = $this->createPortfolioOwner();
+        $user = $this->createStandaloneOwner();
 
         $this->actingAs($user)
             ->post('/admin/posts', [
@@ -50,7 +50,9 @@ class BlogManagementTest extends TestCase
 
     public function test_unpublished_post_is_inaccessible(): void
     {
-        Post::create([
+        $user = $this->createStandaloneOwner();
+
+        $user->portfolio->posts()->create([
             'title' => 'Private Draft',
             'slug' => 'private-draft',
             'body' => 'Unpublished content.',
@@ -67,7 +69,7 @@ class BlogManagementTest extends TestCase
 
     public function test_user_can_publish_and_unpublish_post(): void
     {
-        $user = $this->createPortfolioOwner();
+        $user = $this->createStandaloneOwner();
 
         $post = $user->portfolio->posts()->create([
             'title' => 'Draft Article',
@@ -107,7 +109,7 @@ class BlogManagementTest extends TestCase
 
     public function test_user_can_delete_post(): void
     {
-        $user = $this->createPortfolioOwner();
+        $user = $this->createStandaloneOwner();
 
         $post = $user->portfolio->posts()->create([
             'title' => 'Temporary Article',
@@ -159,7 +161,7 @@ class BlogManagementTest extends TestCase
     {
         $user = $this->createPortfolioOwner();
 
-        Post::create([
+        $user->portfolio->posts()->create([
             'title' => 'Existing Article',
             'slug' => 'existing-article',
             'body' => 'Existing content.',
@@ -180,7 +182,9 @@ class BlogManagementTest extends TestCase
 
     public function test_future_dated_post_is_not_public(): void
     {
-        Post::create([
+        $user = $this->createStandaloneOwner();
+
+        $user->portfolio->posts()->create([
             'title' => 'Future Article',
             'slug' => 'future-article',
             'body' => 'Future content.',

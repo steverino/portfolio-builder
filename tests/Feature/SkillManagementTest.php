@@ -13,7 +13,7 @@ class SkillManagementTest extends TestCase
 
     public function test_user_can_create_skill(): void
     {
-        $user = $this->createPortfolioOwner();
+        $user = $this->createStandaloneOwner();
 
         $this->actingAs($user)
             ->post('/admin/skills', [
@@ -37,7 +37,7 @@ class SkillManagementTest extends TestCase
 
     public function test_user_can_update_skill(): void
     {
-        $user = $this->createPortfolioOwner();
+        $user = $this->createStandaloneOwner();
 
         $skill = $user->portfolio->skills()->create([
             'category' => 'Networking',
@@ -65,7 +65,7 @@ class SkillManagementTest extends TestCase
 
     public function test_user_can_delete_skill(): void
     {
-        $user = $this->createPortfolioOwner();
+        $user = $this->createStandaloneOwner();
 
         $skill = $user->portfolio->skills()->create([
             'category' => 'Testing',
@@ -86,19 +86,21 @@ class SkillManagementTest extends TestCase
 
     public function test_skills_are_grouped_and_sorted(): void
     {
-        Skill::create([
+        $user = $this->createStandaloneOwner();
+
+        $user->portfolio->skills()->create([
             'category' => 'Linux Administration',
             'name' => 'Logical Volume Management',
             'sort_order' => 20,
         ]);
 
-        Skill::create([
+        $user->portfolio->skills()->create([
             'category' => 'Networking',
             'name' => 'TCP/IP',
             'sort_order' => 30,
         ]);
 
-        Skill::create([
+        $user->portfolio->skills()->create([
             'category' => 'Linux Administration',
             'name' => 'Red Hat Enterprise Linux',
             'sort_order' => 10,

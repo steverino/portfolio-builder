@@ -13,7 +13,7 @@ class ProjectManagementTest extends TestCase
 
     public function test_user_can_create_project(): void
     {
-        $user = $this->createPortfolioOwner();
+        $user = $this->createStandaloneOwner();
 
         $this->actingAs($user)
             ->post('/admin/projects', [
@@ -37,7 +37,7 @@ class ProjectManagementTest extends TestCase
 
     public function test_user_can_update_project(): void
     {
-        $user = $this->createPortfolioOwner();
+        $user = $this->createStandaloneOwner();
 
         $project = $user->portfolio->projects()->create([
             'title' => 'Original Project',
@@ -65,7 +65,7 @@ class ProjectManagementTest extends TestCase
 
     public function test_user_can_delete_project(): void
     {
-        $user = $this->createPortfolioOwner();
+        $user = $this->createStandaloneOwner();
 
         $project = $user->portfolio->projects()->create([
             'title' => 'Temporary Project',
@@ -86,13 +86,15 @@ class ProjectManagementTest extends TestCase
 
     public function test_unpublished_project_is_hidden_from_public_site(): void
     {
-        Project::create([
+        $user = $this->createStandaloneOwner();
+
+        $user->portfolio->projects()->create([
             'title' => 'Public Project',
             'summary' => 'Visible to visitors.',
             'is_published' => true,
         ]);
 
-        Project::create([
+        $user->portfolio->projects()->create([
             'title' => 'Private Project',
             'summary' => 'Hidden from visitors.',
             'is_published' => false,

@@ -13,7 +13,7 @@ class CredentialManagementTest extends TestCase
 
     public function test_user_can_create_credential(): void
     {
-        $user = $this->createPortfolioOwner();
+        $user = $this->createStandaloneOwner();
 
         $this->actingAs($user)
             ->post('/admin/credentials', [
@@ -42,7 +42,7 @@ class CredentialManagementTest extends TestCase
 
     public function test_user_can_update_credential(): void
     {
-        $user = $this->createPortfolioOwner();
+        $user = $this->createStandaloneOwner();
 
         $credential = $user->portfolio->credentials()->create([
             'title' => 'Original Credential',
@@ -69,7 +69,7 @@ class CredentialManagementTest extends TestCase
 
     public function test_user_can_delete_credential(): void
     {
-        $user = $this->createPortfolioOwner();
+        $user = $this->createStandaloneOwner();
 
         $credential = $user->portfolio->credentials()->create([
             'title' => 'Temporary Credential',
@@ -89,17 +89,19 @@ class CredentialManagementTest extends TestCase
 
     public function test_credentials_are_sorted_correctly(): void
     {
-        Credential::create([
+        $user = $this->createStandaloneOwner();
+
+        $user->portfolio->credentials()->create([
             'title' => 'Second Credential',
             'sort_order' => 20,
         ]);
 
-        Credential::create([
+        $user->portfolio->credentials()->create([
             'title' => 'First Credential',
             'sort_order' => 10,
         ]);
 
-        Credential::create([
+        $user->portfolio->credentials()->create([
             'title' => 'Third Credential',
             'sort_order' => 30,
         ]);

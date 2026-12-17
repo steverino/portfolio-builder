@@ -13,7 +13,7 @@ class ExperienceManagementTest extends TestCase
 
     public function test_user_can_create_experience(): void
     {
-        $user = $this->createPortfolioOwner();
+        $user = $this->createStandaloneOwner();
 
         $this->actingAs($user)
             ->post('/admin/experiences', [
@@ -46,7 +46,7 @@ class ExperienceManagementTest extends TestCase
 
     public function test_user_can_update_experience(): void
     {
-        $user = $this->createPortfolioOwner();
+        $user = $this->createStandaloneOwner();
 
         $experience = $user->portfolio->experiences()->create([
             'title' => 'Original Position',
@@ -75,7 +75,7 @@ class ExperienceManagementTest extends TestCase
 
     public function test_user_can_delete_experience(): void
     {
-        $user = $this->createPortfolioOwner();
+        $user = $this->createStandaloneOwner();
 
         $experience = $user->portfolio->experiences()->create([
             'title' => 'Temporary Position',
@@ -97,14 +97,16 @@ class ExperienceManagementTest extends TestCase
 
     public function test_hidden_experience_is_not_displayed(): void
     {
-        Experience::create([
+        $user = $this->createStandaloneOwner();
+
+        $user->portfolio->experiences()->create([
             'title' => 'Public Position',
             'company' => 'Example Company',
             'start_label' => 'January 2024',
             'is_visible' => true,
         ]);
 
-        Experience::create([
+        $user->portfolio->experiences()->create([
             'title' => 'Hidden Position',
             'company' => 'Example Company',
             'start_label' => 'January 2023',
@@ -119,7 +121,9 @@ class ExperienceManagementTest extends TestCase
 
     public function test_current_position_displays_present(): void
     {
-        Experience::create([
+        $user = $this->createStandaloneOwner();
+
+        $user->portfolio->experiences()->create([
             'title' => 'Current Position',
             'company' => 'Example Company',
             'start_label' => 'January 2026',
