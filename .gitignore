@@ -33,3 +33,6 @@ Thumbs.db
 /script.ps1
 /public/uploads/*
 !/public/uploads/.gitignore
+
+# Generated local XAMPP configuration
+/xampp-portfolio.conf
