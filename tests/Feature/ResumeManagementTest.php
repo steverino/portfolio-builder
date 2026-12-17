@@ -39,7 +39,7 @@ class ResumeManagementTest extends TestCase
 
     public function test_user_can_upload_resume(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPortfolioOwner();
 
         $content = "%PDF-1.4\nTest resume content\n%%EOF\n";
 
@@ -100,7 +100,7 @@ class ResumeManagementTest extends TestCase
 
     public function test_non_pdf_upload_is_rejected(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPortfolioOwner();
 
         $existingContent = 'Existing test resume';
 
@@ -130,7 +130,7 @@ class ResumeManagementTest extends TestCase
 
     public function test_oversized_resume_is_rejected(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPortfolioOwner();
 
         $this->actingAs($user)
             ->from('/admin/settings')

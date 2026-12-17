@@ -13,7 +13,7 @@ class CredentialManagementTest extends TestCase
 
     public function test_user_can_create_credential(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPortfolioOwner();
 
         $this->actingAs($user)
             ->post('/admin/credentials', [
@@ -42,7 +42,7 @@ class CredentialManagementTest extends TestCase
 
     public function test_user_can_update_credential(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPortfolioOwner();
 
         $credential = Credential::create([
             'title' => 'Original Credential',
@@ -69,7 +69,7 @@ class CredentialManagementTest extends TestCase
 
     public function test_user_can_delete_credential(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPortfolioOwner();
 
         $credential = Credential::create([
             'title' => 'Temporary Credential',
@@ -115,7 +115,7 @@ class CredentialManagementTest extends TestCase
 
     public function test_credential_requires_title(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPortfolioOwner();
 
         $this->actingAs($user)
             ->from('/admin/credentials/create')
@@ -128,7 +128,7 @@ class CredentialManagementTest extends TestCase
 
     public function test_credential_rejects_invalid_verification_url(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPortfolioOwner();
 
         $this->actingAs($user)
             ->from('/admin/credentials/create')

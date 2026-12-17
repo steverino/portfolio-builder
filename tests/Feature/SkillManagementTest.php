@@ -13,7 +13,7 @@ class SkillManagementTest extends TestCase
 
     public function test_user_can_create_skill(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPortfolioOwner();
 
         $this->actingAs($user)
             ->post('/admin/skills', [
@@ -37,7 +37,7 @@ class SkillManagementTest extends TestCase
 
     public function test_user_can_update_skill(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPortfolioOwner();
 
         $skill = Skill::create([
             'category' => 'Networking',
@@ -65,7 +65,7 @@ class SkillManagementTest extends TestCase
 
     public function test_user_can_delete_skill(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPortfolioOwner();
 
         $skill = Skill::create([
             'category' => 'Testing',
@@ -116,7 +116,7 @@ class SkillManagementTest extends TestCase
 
     public function test_skill_requires_category_and_name(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPortfolioOwner();
 
         $this->actingAs($user)
             ->from('/admin/skills/create')

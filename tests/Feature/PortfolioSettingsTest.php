@@ -12,7 +12,7 @@ class PortfolioSettingsTest extends TestCase
 
     public function test_authenticated_user_can_access_settings(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPortfolioOwner();
 
         $this->actingAs($user)
             ->get('/admin/settings')
@@ -27,7 +27,7 @@ class PortfolioSettingsTest extends TestCase
 
     public function test_user_can_save_portfolio_settings(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPortfolioOwner();
 
         $this->actingAs($user)
             ->post('/admin/settings', [
@@ -57,7 +57,7 @@ class PortfolioSettingsTest extends TestCase
 
     public function test_settings_require_a_site_name(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPortfolioOwner();
 
         $this->actingAs($user)
             ->from('/admin/settings')

@@ -18,7 +18,7 @@ class AdminAuthenticationTest extends TestCase
 
     public function test_user_can_login_with_valid_credentials(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPortfolioOwner();
 
         $this->post('/admin/login', [
             'email' => $user->email,
@@ -30,7 +30,7 @@ class AdminAuthenticationTest extends TestCase
 
     public function test_login_rejects_invalid_password(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPortfolioOwner();
 
         $this->from('/admin/login')
             ->post('/admin/login', [
@@ -45,7 +45,7 @@ class AdminAuthenticationTest extends TestCase
 
     public function test_authenticated_user_can_access_dashboard(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPortfolioOwner();
 
         $this->actingAs($user)
             ->get('/admin')
@@ -54,7 +54,7 @@ class AdminAuthenticationTest extends TestCase
 
     public function test_user_can_logout(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPortfolioOwner();
 
         $this->actingAs($user)
             ->post('/admin/logout')

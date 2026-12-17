@@ -13,7 +13,7 @@ class BlogManagementTest extends TestCase
 
     public function test_user_can_create_published_post(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPortfolioOwner();
 
         $this->actingAs($user)
             ->post('/admin/posts', [
@@ -67,7 +67,7 @@ class BlogManagementTest extends TestCase
 
     public function test_user_can_publish_and_unpublish_post(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPortfolioOwner();
 
         $post = Post::create([
             'title' => 'Draft Article',
@@ -107,7 +107,7 @@ class BlogManagementTest extends TestCase
 
     public function test_user_can_delete_post(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPortfolioOwner();
 
         $post = Post::create([
             'title' => 'Temporary Article',
@@ -130,7 +130,7 @@ class BlogManagementTest extends TestCase
 
     public function test_post_generates_unique_slug_automatically(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPortfolioOwner();
 
         $data = [
             'title' => 'Linux Training',
@@ -157,7 +157,7 @@ class BlogManagementTest extends TestCase
 
     public function test_duplicate_manual_slug_is_rejected(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPortfolioOwner();
 
         Post::create([
             'title' => 'Existing Article',
@@ -198,7 +198,7 @@ class BlogManagementTest extends TestCase
 
     public function test_post_requires_title_and_body(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPortfolioOwner();
 
         $this->actingAs($user)
             ->from('/admin/posts/create')

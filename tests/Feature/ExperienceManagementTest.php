@@ -13,7 +13,7 @@ class ExperienceManagementTest extends TestCase
 
     public function test_user_can_create_experience(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPortfolioOwner();
 
         $this->actingAs($user)
             ->post('/admin/experiences', [
@@ -46,7 +46,7 @@ class ExperienceManagementTest extends TestCase
 
     public function test_user_can_update_experience(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPortfolioOwner();
 
         $experience = Experience::create([
             'title' => 'Original Position',
@@ -75,7 +75,7 @@ class ExperienceManagementTest extends TestCase
 
     public function test_user_can_delete_experience(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPortfolioOwner();
 
         $experience = Experience::create([
             'title' => 'Temporary Position',
@@ -134,7 +134,7 @@ class ExperienceManagementTest extends TestCase
 
     public function test_experience_requires_mandatory_fields(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPortfolioOwner();
 
         $this->actingAs($user)
             ->from('/admin/experiences/create')

@@ -13,7 +13,7 @@ class ProjectManagementTest extends TestCase
 
     public function test_user_can_create_project(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPortfolioOwner();
 
         $this->actingAs($user)
             ->post('/admin/projects', [
@@ -37,7 +37,7 @@ class ProjectManagementTest extends TestCase
 
     public function test_user_can_update_project(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPortfolioOwner();
 
         $project = Project::create([
             'title' => 'Original Project',
@@ -65,7 +65,7 @@ class ProjectManagementTest extends TestCase
 
     public function test_user_can_delete_project(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPortfolioOwner();
 
         $project = Project::create([
             'title' => 'Temporary Project',
@@ -106,7 +106,7 @@ class ProjectManagementTest extends TestCase
 
     public function test_project_requires_title_and_summary(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPortfolioOwner();
 
         $this->actingAs($user)
             ->from('/admin/projects/create')
