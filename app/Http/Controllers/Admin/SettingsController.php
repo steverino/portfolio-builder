@@ -3,45 +3,108 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Setting;
+use App\Models\Portfolio;
 use Illuminate\Http\Request;
 
 class SettingsController extends Controller
 {
     public const FIELDS = [
-        'site_name' => ['label' => 'Your name', 'rules' => 'required|max:100'],
-        'headline' => ['label' => 'Headline (one sentence under your name)', 'rules' => 'nullable|max:250', 'type' => 'textarea', 'rows' => 3],
-        'availability' => ['label' => 'Availability line (e.g. Open to new opportunities)', 'rules' => 'nullable|max:200'],
-        'location' => ['label' => 'Location', 'rules' => 'nullable|max:100'],
-        'email' => ['label' => 'Public contact email', 'rules' => 'nullable|email|max:150'],
-        'linkedin' => ['label' => 'LinkedIn URL', 'rules' => 'nullable|url|max:255'],
-        'github' => ['label' => 'GitHub URL', 'rules' => 'nullable|url|max:255'],
-        'about' => ['label' => 'About you (Markdown)', 'rules' => 'nullable|max:20000', 'type' => 'textarea', 'rows' => 14],
+        'site_name' => [
+            'column' => 'display_name',
+            'label' => 'Your name',
+            'rules' => 'required|string|max:100',
+        ],
+        'headline' => [
+            'column' => 'headline',
+            'label' => 'Headline (one sentence under your name)',
+            'rules' => 'nullable|string|max:250',
+            'type' => 'textarea',
+            'rows' => 3,
+        ],
+        'availability' => [
+            'column' => 'availability',
+            'label' => 'Availability line',
+            'rules' => 'nullable|string|max:200',
+        ],
+        'location' => [
+            'column' => 'location',
+            'label' => 'Location',
+            'rules' => 'nullable|string|max:100',
+        ],
+        'email' => [
+            'column' => 'contact_email',
+            'label' => 'Public contact email',
+            'rules' => 'nullable|email|max:150',
+        ],
+        'linkedin' => [
+            'column' => 'linkedin_url',
+            'label' => 'LinkedIn URL',
+            'rules' => 'nullable|url|max:255',
+        ],
+        'github' => [
+            'column' => 'github_url',
+            'label' => 'GitHub URL',
+            'rules' => 'nullable|url|max:255',
+        ],
+        'about' => [
+            'column' => 'about',
+            'label' => 'About you (Markdown)',
+            'rules' => 'nullable|string|max:20000',
+            'type' => 'textarea',
+            'rows' => 14,
+        ],
     ];
 
-    public function edit()
+    public function edit(Request $request)
     {
+        $portfolio = $this->portfolio($request);
+
+        $values = collect(self::FIELDS)
+            ->map(fn ($field) => $portfolio->{$field['column']});
+
         return view('admin.settings', [
             'fields' => self::FIELDS,
-            'values' => Setting::pluck('value', 'name'),
+            'values' => $values,
             'hasResume' => is_file(public_path('uploads/resume.pdf')),
         ]);
     }
 
     public function update(Request $request)
     {
-        $rules = collect(self::FIELDS)->map(fn ($f) => $f['rules'])->all();
+        $portfolio = $this->portfolio($request);
+
+        $rules = collect(self::FIELDS)
+            ->map(fn ($field) => $field['rules'])
+            ->all();
+
         $rules['resume'] = 'nullable|file|mimes:pdf|max:8192';
+
         $data = $request->validate($rules);
 
-        foreach (array_keys(self::FIELDS) as $name) {
-            Setting::updateOrCreate(['name' => $name], ['value' => $data[$name] ?? null]);
+        $attributes = [];
+
+        foreach (self::FIELDS as $name => $field) {
+            $attributes[$field['column']] = $data[$name] ?? null;
         }
+
+        $portfolio->update($attributes);
 
         if ($request->hasFile('resume')) {
-            $request->file('resume')->move(public_path('uploads'), 'resume.pdf');
+            $request->file('resume')
+                ->move(public_path('uploads'), 'resume.pdf');
         }
 
-        return redirect()->route('admin.settings')->with('ok', 'Saved.');
+        return redirect()
+            ->route('admin.settings')
+            ->with('ok', 'Saved.');
+    }
+
+    protected function portfolio(Request $request): Portfolio
+    {
+        $portfolio = $request->attributes->get('portfolio');
+
+        abort_unless($portfolio instanceof Portfolio, 403);
+
+        return $portfolio;
     }
 }
