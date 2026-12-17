@@ -3,9 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Portfolio;
+use App\Support\PortfolioResumeStorage;
 
 class PortfolioSiteController extends Controller
 {
+    public function __construct(
+        private PortfolioResumeStorage $resumes
+    ) {}
+
     public function home(string $portfolioSlug)
     {
         $portfolio = $this->publishedPortfolio($portfolioSlug);
@@ -62,6 +67,13 @@ class PortfolioSiteController extends Controller
         ]);
     }
 
+    public function resume(string $portfolioSlug)
+    {
+        $portfolio = $this->publishedPortfolio($portfolioSlug);
+
+        return $this->resumes->download($portfolio);
+    }
+
     private function publishedPortfolio(string $slug): Portfolio
     {
         return Portfolio::where('slug', $slug)
@@ -84,7 +96,13 @@ class PortfolioSiteController extends Controller
                 $portfolio->slug
             ),
 
-            'hasResume' => false,
+            'portfolioResumeUrl' => route(
+                'portfolio.resume',
+                $portfolio->slug
+            ),
+
+            'hasResume' => $this->resumes
+                ->existingPath($portfolio) !== null,
 
             's' => [
                 'site_name' => $portfolio->display_name,

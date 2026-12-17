@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Portfolio;
+use App\Support\PortfolioResumeStorage;
 use Illuminate\Http\Request;
 
 class SettingsController extends Controller
@@ -55,8 +56,10 @@ class SettingsController extends Controller
         ],
     ];
 
-    public function edit(Request $request)
-    {
+    public function edit(
+        Request $request,
+        PortfolioResumeStorage $resumes
+    ) {
         $portfolio = $this->portfolio($request);
 
         $values = collect(self::FIELDS)
@@ -65,12 +68,14 @@ class SettingsController extends Controller
         return view('admin.settings', [
             'fields' => self::FIELDS,
             'values' => $values,
-            'hasResume' => is_file(public_path('uploads/resume.pdf')),
+            'hasResume' => $resumes->existingPath($portfolio) !== null,
         ]);
     }
 
-    public function update(Request $request)
-    {
+    public function update(
+        Request $request,
+        PortfolioResumeStorage $resumes
+    ) {
         $portfolio = $this->portfolio($request);
 
         $rules = collect(self::FIELDS)
@@ -90,8 +95,10 @@ class SettingsController extends Controller
         $portfolio->update($attributes);
 
         if ($request->hasFile('resume')) {
-            $request->file('resume')
-                ->move(public_path('uploads'), 'resume.pdf');
+            $resumes->store(
+                $portfolio,
+                $request->file('resume')
+            );
         }
 
         return redirect()
@@ -106,5 +113,14 @@ class SettingsController extends Controller
         abort_unless($portfolio instanceof Portfolio, 403);
 
         return $portfolio;
+    }
+
+    public function resume(
+        Request $request,
+        PortfolioResumeStorage $resumes
+    ) {
+        return $resumes->download(
+            $this->portfolio($request)
+        );
     }
 }

@@ -2,39 +2,21 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
+use App\Support\PortfolioResumeStorage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\File;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class ResumeManagementTest extends TestCase
 {
     use RefreshDatabase;
 
-    private string $testPublicPath;
-
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->testPublicPath = storage_path(
-            'framework/testing/resume-'.Str::uuid()
-        );
-
-        File::ensureDirectoryExists(
-            $this->testPublicPath.'/uploads'
-        );
-
-        $this->app->usePublicPath($this->testPublicPath);
-    }
-
-    protected function tearDown(): void
-    {
-        File::deleteDirectory($this->testPublicPath);
-
-        parent::tearDown();
+        Storage::fake('portfolio_resumes');
     }
 
     public function test_user_can_upload_resume(): void
@@ -43,57 +25,69 @@ class ResumeManagementTest extends TestCase
 
         $content = "%PDF-1.4\nTest resume content\n%%EOF\n";
 
-        $source = $this->testPublicPath.'/test-upload.pdf';
-
-        File::put($source, $content);
-
-        $file = new UploadedFile(
-            $source,
-            'test-resume.pdf',
-            'application/pdf',
-            null,
-            true
-        );
-
         $this->actingAs($user)
             ->post('/admin/settings', [
                 'site_name' => 'Test Portfolio',
-                'resume' => $file,
+                'resume' => UploadedFile::fake()
+                    ->createWithContent('resume.pdf', $content),
             ])
             ->assertRedirect('/admin/settings');
 
-        $this->assertFileExists(
-            public_path('uploads/resume.pdf')
-        );
+        $portfolio = $user->portfolio()->firstOrFail();
+
+        $disk = Storage::disk('portfolio_resumes');
+
+        $disk->assertExists($portfolio->resume_path);
 
         $this->assertSame(
             $content,
-            File::get(public_path('uploads/resume.pdf'))
+            $disk->get($portfolio->resume_path)
         );
 
-        $this->get('/')
+        $this->get('/admin/settings')
+            ->assertOk()
+            ->assertSee('A resume is saved');
+
+        $portfolio->status = 'published';
+        $portfolio->save();
+
+        $this->get("/p/{$portfolio->slug}")
             ->assertOk()
             ->assertSee('Download resume (PDF)');
     }
 
-    public function test_visitor_can_download_resume(): void
+    public function test_visitor_can_download_published_resume(): void
     {
-        File::put(
-            public_path('uploads/resume.pdf'),
-            "%PDF-1.4\nTest resume content\n%%EOF\n"
+        $portfolio = $this->createPortfolioOwner()->portfolio;
+
+        $content = "%PDF-1.4\nPublic resume\n%%EOF\n";
+
+        (new PortfolioResumeStorage)->store(
+            $portfolio,
+            UploadedFile::fake()
+                ->createWithContent('resume.pdf', $content)
         );
 
-        $this->get('/resume')
+        $portfolio->status = 'published';
+        $portfolio->save();
+
+        $this->get("/p/{$portfolio->slug}/resume")
             ->assertOk()
-            ->assertDownload('Resume.pdf');
+            ->assertDownload('Resume.pdf')
+            ->assertStreamedContent($content);
     }
 
     public function test_missing_resume_returns_not_found(): void
     {
-        $this->get('/resume')
+        $portfolio = $this->createPortfolioOwner()->portfolio;
+
+        $portfolio->status = 'published';
+        $portfolio->save();
+
+        $this->get("/p/{$portfolio->slug}/resume")
             ->assertNotFound();
 
-        $this->get('/')
+        $this->get("/p/{$portfolio->slug}")
             ->assertOk()
             ->assertDontSee('Download resume (PDF)');
     }
@@ -101,13 +95,17 @@ class ResumeManagementTest extends TestCase
     public function test_non_pdf_upload_is_rejected(): void
     {
         $user = $this->createPortfolioOwner();
+        $portfolio = $user->portfolio;
 
-        $existingContent = 'Existing test resume';
+        $content = 'Existing test resume';
 
-        File::put(
-            public_path('uploads/resume.pdf'),
-            $existingContent
+        (new PortfolioResumeStorage)->store(
+            $portfolio,
+            UploadedFile::fake()
+                ->createWithContent('original.pdf', $content)
         );
+
+        $originalPath = $portfolio->resume_path;
 
         $this->actingAs($user)
             ->from('/admin/settings')
@@ -123,8 +121,14 @@ class ResumeManagementTest extends TestCase
             ->assertSessionHasErrors('resume');
 
         $this->assertSame(
-            $existingContent,
-            File::get(public_path('uploads/resume.pdf'))
+            $originalPath,
+            $portfolio->fresh()->resume_path
+        );
+
+        $this->assertSame(
+            $content,
+            Storage::disk('portfolio_resumes')
+                ->get($originalPath)
         );
     }
 
@@ -145,8 +149,13 @@ class ResumeManagementTest extends TestCase
             ->assertRedirect('/admin/settings')
             ->assertSessionHasErrors('resume');
 
-        $this->assertFileDoesNotExist(
-            public_path('uploads/resume.pdf')
+        $this->assertNull(
+            $user->portfolio()->firstOrFail()->resume_path
+        );
+
+        $this->assertSame(
+            [],
+            Storage::disk('portfolio_resumes')->allFiles()
         );
     }
 
@@ -161,8 +170,98 @@ class ResumeManagementTest extends TestCase
             ),
         ])->assertRedirect(route('login'));
 
-        $this->assertFileDoesNotExist(
-            public_path('uploads/resume.pdf')
+        $this->assertSame(
+            [],
+            Storage::disk('portfolio_resumes')->allFiles()
         );
+    }
+
+    public function test_draft_resume_is_private_but_owner_can_download(): void
+    {
+        $owner = $this->createPortfolioOwner();
+        $portfolio = $owner->portfolio;
+
+        $content = 'Private draft resume';
+
+        (new PortfolioResumeStorage)->store(
+            $portfolio,
+            UploadedFile::fake()
+                ->createWithContent('resume.pdf', $content)
+        );
+
+        $this->get("/p/{$portfolio->slug}/resume")
+            ->assertNotFound();
+
+        $this->actingAs($owner)
+            ->get('/admin/settings/resume')
+            ->assertOk()
+            ->assertDownload('Resume.pdf')
+            ->assertStreamedContent($content);
+    }
+
+    public function test_users_cannot_overwrite_each_others_resumes(): void
+    {
+        $firstOwner = $this->createPortfolioOwner();
+        $secondOwner = $this->createPortfolioOwner();
+
+        $first = $firstOwner->portfolio;
+        $second = $secondOwner->portfolio;
+
+        (new PortfolioResumeStorage)->store(
+            $first,
+            UploadedFile::fake()
+                ->createWithContent('resume.pdf', 'First resume')
+        );
+
+        $firstPath = $first->resume_path;
+
+        $this->actingAs($secondOwner)
+            ->post('/admin/settings', [
+                'site_name' => 'Second Portfolio',
+                'portfolio_id' => $first->id,
+                'resume_path' => $firstPath,
+                'resume' => UploadedFile::fake()
+                    ->createWithContent('resume.pdf', 'Second resume'),
+            ])
+            ->assertRedirect('/admin/settings');
+
+        $second->refresh();
+
+        $this->assertSame(
+            $firstPath,
+            $first->fresh()->resume_path
+        );
+
+        $this->assertNotEquals(
+            $firstPath,
+            $second->resume_path
+        );
+
+        $disk = Storage::disk('portfolio_resumes');
+
+        $this->assertSame(
+            'First resume',
+            $disk->get($firstPath)
+        );
+
+        $this->assertSame(
+            'Second resume',
+            $disk->get($second->resume_path)
+        );
+
+        $this->get('/admin/settings/resume')
+            ->assertOk()
+            ->assertStreamedContent('Second resume');
+
+        $this->actingAs($firstOwner)
+            ->get('/admin/settings/resume')
+            ->assertOk()
+            ->assertStreamedContent('First resume');
+    }
+
+    public function test_guest_cannot_download_private_resume(): void
+    {
+        $this->get('/admin/settings/resume')
+            ->assertRedirect(route('login'));
     }
 }

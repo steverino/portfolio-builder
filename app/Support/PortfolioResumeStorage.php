@@ -7,6 +7,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
 class PortfolioResumeStorage
@@ -75,5 +76,21 @@ class PortfolioResumeStorage
             '/[a-f0-9-]{36}\.pdf\z~',
             $path
         ) === 1;
+    }
+
+    public function download(Portfolio $portfolio): StreamedResponse
+    {
+        $path = $this->existingPath($portfolio);
+
+        abort_unless($path, 404);
+
+        return Storage::disk('portfolio_resumes')->download(
+            $path,
+            'Resume.pdf',
+            [
+                'Content-Type' => 'application/pdf',
+                'X-Content-Type-Options' => 'nosniff',
+            ]
+        );
     }
 }

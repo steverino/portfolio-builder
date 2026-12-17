@@ -22,6 +22,10 @@ Route::prefix('p/{portfolioSlug}')->group(function () {
 
     Route::get('/blog/{slug}', [PortfolioSiteController::class, 'post'])
         ->name('portfolio.blog.show');
+
+    Route::get('/resume', [PortfolioSiteController::class, 'resume'])
+        ->name('portfolio.resume');
+
 });
 
 Route::get('/admin/login', [LoginController::class, 'show'])->name('login');
@@ -36,7 +40,8 @@ Route::prefix('admin')
         Route::get('/', [ResourceController::class, 'dashboard'])->name('admin.dashboard');
         Route::get('settings', [SettingsController::class, 'edit'])->name('admin.settings');
         Route::post('settings', [SettingsController::class, 'update'])->name('admin.settings.update');
-
+        Route::get('settings/resume', [SettingsController::class, 'resume'])
+            ->name('admin.settings.resume');
         $res = 'experiences|projects|skills|credentials|posts';
         Route::get('{res}', [ResourceController::class, 'index'])->where('res', $res)->name('admin.index');
         Route::get('{res}/create', [ResourceController::class, 'create'])->where('res', $res)->name('admin.create');

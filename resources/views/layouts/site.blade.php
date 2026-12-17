@@ -19,17 +19,21 @@
 
 <body>
     <a class="skip" href="#main">Skip to content</a>
+
     <div class="shell">
         <header class="rail">
             <div class="rail-inner">
-                <a class="name" href="{{ $portfolioHomeUrl ?? ($portfolioHomeUrl ?? route('home')) }}">
+
+                <a class="name" href="{{ $portfolioHomeUrl ?? route('home') }}">
                     @foreach (explode(' ', $s['site_name'] ?? 'Your Name') as $word)
                         <span>{{ $word }}</span>
                     @endforeach
                 </a>
+
                 @if (!empty($s['headline']))
                     <p class="headline">{{ $s['headline'] }}</p>
                 @endif
+
                 @if (!empty($s['availability']))
                     <p class="avail">{{ $s['availability'] }}</p>
                 @endif
@@ -44,33 +48,48 @@
                 </nav>
 
                 <div class="actions">
-                    @if (!isset($publicPortfolio) && is_file(public_path('uploads/resume.pdf')))
-                        <a class="btn" href="{{ route('resume') }}">Download resume (PDF)</a>
+
+                    @if ($hasResume ?? !isset($publicPortfolio) && is_file(public_path('uploads/resume.pdf')))
+                        <a class="btn" href="{{ $portfolioResumeUrl ?? route('resume') }}">
+                            Download resume (PDF)
+                        </a>
                     @endif
+
                     @if (!empty($s['email']))
-                        <a class="btn ghost" href="mailto:{{ $s['email'] }}">Email me</a>
+                        <a class="btn ghost" href="mailto:{{ $s['email'] }}">
+                            Email me
+                        </a>
                     @endif
+
                 </div>
 
                 <ul class="contact">
+
                     @if (!empty($s['location']))
                         <li>{{ $s['location'] }}</li>
                     @endif
+
                     @if (!empty($s['linkedin']))
                         <li><a href="{{ $s['linkedin'] }}" rel="me noopener">LinkedIn</a></li>
                     @endif
+
                     @if (!empty($s['github']))
                         <li><a href="{{ $s['github'] }}" rel="me noopener">GitHub</a></li>
                     @endif
+
                 </ul>
+
             </div>
         </header>
 
         <main id="main">
+
             @yield('content')
+
             <footer class="foot">
                 <p>&copy; {{ date('Y') }} {{ $s['site_name'] ?? '' }}</p>
             </footer>
+
         </main>
     </div>
 </body>
