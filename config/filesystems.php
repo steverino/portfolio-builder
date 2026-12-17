@@ -59,6 +59,12 @@ return [
             'throw' => false,
             'report' => false,
         ],
+        'portfolio_resumes' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/portfolio-resumes'),
+            'visibility' => 'private',
+            'throw' => true,
+        ],
 
     ],
 
