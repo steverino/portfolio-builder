@@ -7,9 +7,14 @@ use Illuminate\Http\Request;
 
 class ResourceController extends Controller
 {
-    public function dashboard()
+    public function dashboard(Request $request)
     {
-        $resources = collect(config('admin.resources'))->map(fn ($d) => $d + ['count' => $d['model']::count()]);
+        $portfolio = $request->attributes->get('portfolio');
+
+        $resources = collect(config('admin.resources'))
+            ->map(fn ($definition, $resource) => $definition + [
+                'count' => $portfolio->$resource()->count(),
+            ]);
 
         return view('admin.dashboard', compact('resources'));
     }
