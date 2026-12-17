@@ -39,7 +39,7 @@ class ProjectManagementTest extends TestCase
     {
         $user = $this->createPortfolioOwner();
 
-        $project = Project::create([
+        $project = $user->portfolio->projects()->create([
             'title' => 'Original Project',
             'summary' => 'Original description.',
         ]);
@@ -67,7 +67,7 @@ class ProjectManagementTest extends TestCase
     {
         $user = $this->createPortfolioOwner();
 
-        $project = Project::create([
+        $project = $user->portfolio->projects()->create([
             'title' => 'Temporary Project',
             'summary' => 'Project for deletion testing.',
         ]);

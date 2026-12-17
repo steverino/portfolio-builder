@@ -69,7 +69,7 @@ class BlogManagementTest extends TestCase
     {
         $user = $this->createPortfolioOwner();
 
-        $post = Post::create([
+        $post = $user->portfolio->posts()->create([
             'title' => 'Draft Article',
             'slug' => 'draft-article',
             'body' => 'Article content.',
@@ -109,7 +109,7 @@ class BlogManagementTest extends TestCase
     {
         $user = $this->createPortfolioOwner();
 
-        $post = Post::create([
+        $post = $user->portfolio->posts()->create([
             'title' => 'Temporary Article',
             'slug' => 'temporary-article',
             'body' => 'Temporary content.',

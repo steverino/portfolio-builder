@@ -3,13 +3,15 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Portfolio;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\Request;
 
 class ResourceController extends Controller
 {
     public function dashboard(Request $request)
     {
-        $portfolio = $request->attributes->get('portfolio');
+        $portfolio = $this->portfolio($request);
 
         $resources = collect(config('admin.resources'))
             ->map(fn ($definition, $resource) => $definition + [
@@ -19,20 +21,27 @@ class ResourceController extends Controller
         return view('admin.dashboard', compact('resources'));
     }
 
-    public function index(string $res)
+    public function index(Request $request, string $res)
     {
         $d = $this->def($res);
-        $query = $d['model']::query();
-        [$col, $dir] = array_pad(explode(':', $d['order']), 2, 'asc');
+        $query = $this->ownedResource($request, $res);
+
+        [$col, $dir] = array_pad(
+            explode(':', $d['order']),
+            2,
+            'asc'
+        );
+
         $rows = $query->orderBy($col, $dir)->get();
 
         return view('admin.index', compact('res', 'd', 'rows'));
     }
 
-    public function create(string $res)
+    public function create(Request $request, string $res)
     {
         $d = $this->def($res);
-        $item = new ($d['model'])();
+        $item = $this->ownedResource($request, $res)->make();
+
         foreach ($d['fields'] as $name => $f) {
             if (array_key_exists('default', $f)) {
                 $item->{$name} = $f['default'];
@@ -45,15 +54,21 @@ class ResourceController extends Controller
     public function store(Request $request, string $res)
     {
         $d = $this->def($res);
-        $d['model']::create($this->validated($request, $d));
 
-        return redirect()->route('admin.index', $res)->with('ok', 'Saved.');
+        $this->ownedResource($request, $res)
+            ->create($this->validated($request, $d));
+
+        return redirect()
+            ->route('admin.index', $res)
+            ->with('ok', 'Saved.');
     }
 
-    public function edit(string $res, int $id)
+    public function edit(Request $request, string $res, int $id)
     {
         $d = $this->def($res);
-        $item = $d['model']::findOrFail($id);
+
+        $item = $this->ownedResource($request, $res)
+            ->findOrFail($id);
 
         return view('admin.form', compact('res', 'd', 'item'));
     }
@@ -61,39 +76,75 @@ class ResourceController extends Controller
     public function update(Request $request, string $res, int $id)
     {
         $d = $this->def($res);
-        $item = $d['model']::findOrFail($id);
+
+        $item = $this->ownedResource($request, $res)
+            ->findOrFail($id);
+
         $item->update($this->validated($request, $d, $id));
 
-        return redirect()->route('admin.index', $res)->with('ok', 'Saved.');
+        return redirect()
+            ->route('admin.index', $res)
+            ->with('ok', 'Saved.');
     }
 
-    public function destroy(string $res, int $id)
+    public function destroy(Request $request, string $res, int $id)
     {
-        $d = $this->def($res);
-        $d['model']::findOrFail($id)->delete();
+        $this->ownedResource($request, $res)
+            ->findOrFail($id)
+            ->delete();
 
-        return redirect()->route('admin.index', $res)->with('ok', 'Deleted.');
+        return redirect()
+            ->route('admin.index', $res)
+            ->with('ok', 'Deleted.');
+    }
+
+    protected function portfolio(Request $request): Portfolio
+    {
+        $portfolio = $request->attributes->get('portfolio');
+
+        abort_unless($portfolio instanceof Portfolio, 403);
+
+        return $portfolio;
+    }
+
+    protected function ownedResource(
+        Request $request,
+        string $res
+    ): HasMany {
+        $this->def($res);
+
+        return $this->portfolio($request)->$res();
     }
 
     protected function def(string $res): array
     {
         $d = config("admin.resources.$res");
+
         abort_unless($d, 404);
 
         return $d;
     }
 
-    protected function validated(Request $request, array $d, ?int $id = null): array
-    {
+    protected function validated(
+        Request $request,
+        array $d,
+        ?int $id = null
+    ): array {
         $rules = [];
+
         foreach ($d['fields'] as $name => $f) {
-            $rules[$name] = str_replace('{id}', $id === null ? 'NULL' : (string) $id, $f['rules'] ?? 'nullable');
+            $rules[$name] = str_replace(
+                '{id}',
+                $id === null ? 'NULL' : (string) $id,
+                $f['rules'] ?? 'nullable'
+            );
         }
 
         $data = $request->validate($rules);
 
         foreach ($d['fields'] as $name => $f) {
             $type = $f['type'] ?? 'text';
+
             if ($type === 'checkbox') {
                 $data[$name] = $request->boolean($name);
             } elseif ($type === 'number') {

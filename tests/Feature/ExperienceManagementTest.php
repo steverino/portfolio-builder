@@ -48,7 +48,7 @@ class ExperienceManagementTest extends TestCase
     {
         $user = $this->createPortfolioOwner();
 
-        $experience = Experience::create([
+        $experience = $user->portfolio->experiences()->create([
             'title' => 'Original Position',
             'company' => 'Example Company',
             'start_label' => 'January 2024',
@@ -77,7 +77,7 @@ class ExperienceManagementTest extends TestCase
     {
         $user = $this->createPortfolioOwner();
 
-        $experience = Experience::create([
+        $experience = $user->portfolio->experiences()->create([
             'title' => 'Temporary Position',
             'company' => 'Example Company',
             'start_label' => 'January 2024',

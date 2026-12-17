@@ -39,7 +39,7 @@ class SkillManagementTest extends TestCase
     {
         $user = $this->createPortfolioOwner();
 
-        $skill = Skill::create([
+        $skill = $user->portfolio->skills()->create([
             'category' => 'Networking',
             'name' => 'DNS',
             'sort_order' => 10,
@@ -67,7 +67,7 @@ class SkillManagementTest extends TestCase
     {
         $user = $this->createPortfolioOwner();
 
-        $skill = Skill::create([
+        $skill = $user->portfolio->skills()->create([
             'category' => 'Testing',
             'name' => 'Temporary Skill',
         ]);

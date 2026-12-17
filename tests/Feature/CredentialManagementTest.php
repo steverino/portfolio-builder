@@ -44,7 +44,7 @@ class CredentialManagementTest extends TestCase
     {
         $user = $this->createPortfolioOwner();
 
-        $credential = Credential::create([
+        $credential = $user->portfolio->credentials()->create([
             'title' => 'Original Credential',
             'issuer' => 'Example Provider',
         ]);
@@ -71,7 +71,7 @@ class CredentialManagementTest extends TestCase
     {
         $user = $this->createPortfolioOwner();
 
-        $credential = Credential::create([
+        $credential = $user->portfolio->credentials()->create([
             'title' => 'Temporary Credential',
         ]);
 
